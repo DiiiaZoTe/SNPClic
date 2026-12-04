@@ -1,4 +1,6 @@
 FROM node:22-alpine as base
+# Patched Alpine packages (zlib, busybox, openssl) ahead of the next image tag.
+RUN apk upgrade --no-cache
 
 WORKDIR /app
 

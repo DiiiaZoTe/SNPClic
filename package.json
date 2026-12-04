@@ -95,6 +95,9 @@
   },
   "overrides": {
     "postcss": "$postcss",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "cross-spawn": "^7.1.0",
+    "engine.io": "^6.6.12",
+    "ws": "^8.23.0"
   }
 }
