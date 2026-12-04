@@ -10,8 +10,6 @@ RUN cd /temp && npm install
 
 # Prepare the final image, copy necessary files
 FROM base AS release
-# The npm bundled with node:22-alpine ships vulnerable pacote/sigstore/ip-address
-RUN npm install -g npm@11.21.2 && npm cache clean --force
 COPY --from=install /temp/node_modules ./node_modules
 COPY . .
 
@@ -57,8 +55,11 @@ ENV PDF_API_KEY=$PDF_API_KEY
 ARG PDF_API_URL
 ENV PDF_API_URL=$PDF_API_URL
 
-RUN npm run build
+# npm is only needed to build. Every npm release still bundles a vulnerable
+# tar (and pacote/sigstore/glob...), so it leaves the image before it ships.
+RUN npm run build && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 EXPOSE 3000
 
-CMD ["npm", "run", "start"]
+# What `npm run start` did, without npm.
+CMD ["sh", "-c", "node_modules/.bin/drizzle-kit push && exec node_modules/.bin/next start"]
