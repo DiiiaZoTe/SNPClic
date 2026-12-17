@@ -59,7 +59,11 @@ ENV PDF_API_URL=$PDF_API_URL
 
 # npm is only needed to build. Every npm release still bundles a vulnerable
 # tar (and pacote/sigstore/glob...), so it leaves the image before it ships.
-RUN npm run build && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+# Dev deps (jest, eslint, rimraf: old glob/semver) go too; drizzle-kit is a
+# prod dep because the CMD runs it.
+RUN npm run build \
+ && npm prune --omit=dev --ignore-scripts \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 EXPOSE 3000
 
